@@ -10,14 +10,12 @@ python research/prove_comparator_equivalence.py --unbiased ../rayforge-unbiased 
 python research/compare_mapped_area.py --unbiased ../rayforge-unbiased --work ../mapping --liberty /path/to/sky130-hd.lib
 ```
 
-The SAT miter checks the initial seed, enabled increments, holds, and all three geometry/shading classification bits. Given a mode and an unencoded 15-bit distance, the miter adds the expected bias and feeds the two states to the two implementations. The one-step difference holds for every RTL input and 15-bit state under modular arithmetic. The classification check applies when the biased state fits without wrap, which is guaranteed by the scan bounds. A scene commits in vertical blank before the next scan reseeds. This proves the changed geometry logic under the same scan schedule. [Mathematical bounds](../docs/manuscript.md) · [SAT proof log](../evaluation/comparator-ablation-proof.txt)
-
-The ablation also passed the independent Icarus pin oracle on all 32 input codes. This checks the full 800×525 raster for each case, including VGA sync and blanking, plus frame qualification and a healthy BIST request. [Ablation RTL replay](../evaluation/unbiased-profiles.txt)
+The SAT miter checks the initial seed, enabled increments, holds, and all three geometry and shading classification bits. Given a mode and an unencoded 15-bit distance, the miter adds the expected bias and feeds the two states to the two implementations. The one-step difference holds for every modeled input and 15-bit state under modular arithmetic. Classification equivalence applies when the biased state fits without wrap, which is guaranteed by the scan bounds. A scene commits in vertical blank before the next scan reseeds. [Mathematical bounds](../docs/manuscript.md#2-coverage-and-finite-differences)
 
 | Standalone mapping | Standard-cell area |
 | --- | ---: |
-| Biased recurrence and fixed thresholds | 11,542.3200 µm² |
-| Raw recurrence and separate thresholds | 11,643.6672 µm² |
-| Savings from bias encoding | 101.3472 µm², 0.87% |
+| Biased recurrence and fixed thresholds | 11,496.0256 µm² |
+| Raw recurrence and separate thresholds | 11,568.5952 µm² |
+| Savings from bias encoding | 72.5696 µm², 0.627% |
 
-The table records the original programmable revision before the checkerboard and palette changes. The standalone experiment used Yosys 0.66 with ABC and the archived Sky130HD 25 °C, 1.80 V synthesis library. Its file hash is in the result. ABC used a delay target of 39,720 ps. The current source can reproduce the comparison using identical surrounding RTL for both variants. [Standalone mapping result](../evaluation/comparator-ablation-area.txt) · [Candidate physical and full-frame results](../docs/programmable-geometry.md)
+The SAT check passed on the release RTL. The table records the standalone experiment with Yosys 0.66 (`7f8fdfd8d7bc`), ABC at a 39,720 ps delay target and the Sky130HD typical-corner Liberty (25 °C, 1.80 V). The Liberty SHA-256 was `27d24d87f182dd2ccf026d08ec0fc573ad31a2a0a8a4d1b1f4e342be1666b41c`. The Tiny Tapeout build uses its own mapping flow. [Release verification](../docs/verification.md)

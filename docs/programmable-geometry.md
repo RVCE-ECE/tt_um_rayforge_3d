@@ -17,7 +17,7 @@ Set `ui[2:1]=11` to supply shape data. The type bit and radius code are sampled 
 | `0x3F` | Capsule, radius about 33.94 px |
 | `0x7F` | Capsule, radius about 46.65 px |
 
-The other three values of `ui[2:1]` select the original face-on torus, cube and edge-on torus. The programmable profiles have a fixed center at screen coordinate (320,190). The capsule's projected segment extends 64 pixels on either side of that center.
+The input words are `(k << 3) | 0x06` for disks and `(k << 3) | 0x07` for capsules. Set bit 7 to run the independent diagnostic while displaying the same profile. The other three values of `ui[2:1]` select the face-on torus, cube and edge-on torus. The programmable profiles are centered at `(320,190)`. The capsule's projected segment extends 64 pixels on either side of that center. [Complete pin controls](info.md#pin-controls)
 
 ## Shared distance recurrence
 

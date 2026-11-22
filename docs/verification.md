@@ -44,17 +44,26 @@ The [GDS workflow](../.github/workflows/gds.yaml) builds the Sky130A macro using
 
 Placement and routing target seven loads per driver to allow room for antenna diodes. Extracted sign-off loads its own SDC and uses the nine-load limit. [Implementation constraints](../src/pnr.sdc) · [Sign-off constraints](../src/signoff.sdc) · [LibreLane timing closure](https://librelane.readthedocs.io/en/stable/usage/timing_closure/index.html)
 
-Use the Actions run for the exact source commit. Check the mapped area against 11,500 µm², setup and hold, the 0.75 ns transition limit, the configured fanout limit, route DRC, LVS, antenna and precheck. Selecting that revision in the Tiny Tapeout portal is a separate fabrication step. [GitHub Actions](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions) · [Tiny Tapeout submission guide](https://tinytapeout.com/guides/advanced-workshop/submit-your-design/)
+For a shuttle submission, use the `tt_submission` artifact from the passing GDS run for the chosen source commit. The archive includes the commit identifier. Review the area, extracted timing and physical rule results in `GDS_logs` and the individual checks in `precheck_reports`. [GitHub Actions](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions) · [Tiny Tapeout submission guide](https://tinytapeout.com/guides/advanced-workshop/submit-your-design/)
 
-The [TTSKY26e release run for `119ef55`](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/44890205587) mapped to 11,483.5136 µm². Across nine post-route timing corners, minimum setup and hold slack were +27.1865 ns and +0.0803 ns. The flow reported zero slew, fanout, capacitance, DRC, LVS and antenna violations, and passed all 16 Tiny Tapeout prechecks. Functional simulation covers the digital pin contract. Extracted timing covers the modeled corners. The board and fabricated chip require physical measurement.
+| Measurement | Verified result |
+| --- | --- |
+| Mapped cell area | 11,483.5136 µm² against the 11,500 µm² budget |
+| Extracted timing | Nine corners passed with minimum setup +27.1865 ns and hold +0.0803 ns |
+| Electrical integrity | Zero slew, capacitance or fanout violations at the configured limits, including 0.75 ns maximum transition |
+| Physical checks | Zero DRC, LVS and antenna violations, with 16 of 16 Tiny Tapeout prechecks passing |
+| Hosted tests | Four RTL Cocotb tests, four routed Cocotb tests, 11 standalone runs, and the full RTL VGA matrix |
+
+These results were audited against the artifacts from commit `b7d794c`. Functional simulation covers the digital pin contract. Extracted timing covers the modeled corners. Board and fabricated chip behavior require physical measurement. [GDS and precheck](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/45013328367) · [RTL tests](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/45013328388)
 
 ## VGA captures
 
 The [interactive demo](demo.html) shows eight fixed views, all 32 programmable disk and capsule profiles, and eight light directions on the face-on torus. The visual review also covered all manual object, view and angle combinations and all animated object and view combinations. The decoder uses the Tiny VGA pin mapping and the four digital levels 0, 85, 170 and 255. [Scene gallery](images/visual-gallery.png) · [Light-orbit captures](images/light-orbit.png)
 
-Install Pillow to build the eight visual review sheets from a fresh matrix capture.
+To build visual review sheets from a fresh matrix capture, install Pillow and run the gallery tool.
 
 ```sh
+python -m pip install 'Pillow>=10.1'
 RAYFORGE_CAPTURE_DIR=test/sim_build/vga-pins bash test/run-vga-matrix.sh
 python test/make-vga-gallery.py test/sim_build/vga-pins test/sim_build/vga-gallery
 ```

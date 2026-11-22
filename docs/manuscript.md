@@ -5,7 +5,7 @@
 *Department of Electronics and Communication Engineering, RV College of Engineering, Bangalore*  
 *Course: VLSI Physical Design (EC373TA) — Experiential Learning (EL)*
 
-This draft describes the TTSKY26e release RTL at `119ef55`. [Hardware verification](verification.md)
+This draft describes the TTSKY26e RTL and routed build verified at `b7d794c`. [Hardware verification](verification.md)
 
 ## Abstract
 
@@ -50,7 +50,7 @@ The comparison generates a second implementation from the same RTL. It seeds a r
 | Extracted timing | Worst setup +27.1865 ns and worst hold +0.0803 ns. Zero reported slew, fanout and capacitance violations. | Nine extracted corners. |
 | Physical checks | Zero reported DRC, LVS and antenna violations. All 16 prechecks passed. | Single 1×1 TTSKY26e tile. |
 
-The full-raster comparison checks the 32 programmable profiles against their integer sample-center formulas. With zero coverage mismatches, their mask intersection-over-union is 1. The mapping experiment holds the surrounding RTL fixed. Its absolute areas are independent of the shuttle flow's synthesis result. [Verification](verification.md) · [Ablation method](../research/README.md) · [Shuttle workflow](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/44890205587)
+The full-raster comparison checks the 32 programmable profiles against their integer sample-center formulas. With zero coverage mismatches, their mask intersection-over-union is 1. The mapping experiment holds the surrounding RTL fixed. Its absolute areas are independent of the shuttle flow's synthesis result. [Verification](verification.md) · [Ablation method](../research/README.md) · [Shuttle build](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/45013328367)
 
 ## 5. Limits
 

@@ -91,7 +91,7 @@ module tb_rayforge_3d;
         #200;
         rst_n = 1;
         #100;
-        $display("[STEP 1] Testing Power-On Reset & Bidirectional Pin Buffers...");
+        $display("Checking reset and bidirectional output enables");
         if (uio_oe !== 8'hFF) begin
             $fatal(1, "uio_oe expected 0xFF, got %h", uio_oe);
         end
@@ -100,19 +100,19 @@ module tb_rayforge_3d;
         // ---------------------------------------------------------------------
         // 2. Test Hardware BIST Engine
         // ---------------------------------------------------------------------
-        $display("[STEP 2] Running 16-Bit Galois LFSR Built-In Self-Test (BIST)...");
+        $display("Checking the on-chip RGB visibility diagnostic");
         ui_in[7] = 1; // Trigger BIST
         repeat (1150) @(posedge clk);
-        $display("[STEP 2] BIST Results: PASS_LED=%b, 7-Seg Cathodes=%b", uio_out[7], uio_out[6:0]);
+        $display("Diagnostic outputs PASS_LED=%b, segments=%b", uio_out[7], uio_out[6:0]);
         if (uio_out[7] !== 1'b1) begin
             $fatal(1, "LFSR signature check did not pass");
         end
-        $display("✅ [STEP 2 PASSED] Hardware BIST verified with golden signature match!");
+        $display("PASS diagnostic signature");
 
         // ---------------------------------------------------------------------
         // 3. Full-Frame 640x480 Hardware Rendering Verification & Pixel Dump
         // ---------------------------------------------------------------------
-        $display("[STEP 3] Switching to 3D Torus Mode (ui_in=0x01)...");
+        $display("Selecting face-on torus with automatic light orbit (ui_in=0x01)");
         ui_in = 8'h01; // anim_en=1, Torus, Phong shading, default light
 
         wait_for_frame();
@@ -150,8 +150,8 @@ module tb_rayforge_3d;
         end
 
         $fclose(fd);
-        $display("✅ [STEP 3 COMPLETE] Wrote %0d pixels to verilog_frame.ppm!", pixel_count);
-        $display("   - 3D Object Pixels Rendered: %0d (%0d%%)", obj_pixel_count, (obj_pixel_count * 100) / pixel_count);
+        $display("Wrote %0d pixels to verilog_frame.ppm", pixel_count);
+        $display("   - Torus pixels: %0d (%0d%%)", obj_pixel_count, (obj_pixel_count * 100) / pixel_count);
         $display("   - Ground Floor Pixels Rendered: %0d (%0d%%)", floor_pixel_count, (floor_pixel_count * 100) / pixel_count);
 
         if (obj_pixel_count < 1000) begin
@@ -160,18 +160,18 @@ module tb_rayforge_3d;
         if (floor_pixel_count < 1000) begin
             $fatal(1, "Floor plane pixel count too low");
         end
-        $display("✅ [STEP 3 PASSED] Complete 640x480 3D scene successfully rendered by Verilog RTL!");
+        $display("PASS 640x480 torus raster");
 
         // ---------------------------------------------------------------------
         // 4. Verify scene switching and capture the projected cube
         // ---------------------------------------------------------------------
-        $display("[STEP 4] Switching to projected cube mode (ui_in=0x03)...");
+        $display("Selecting projected cube with automatic light orbit (ui_in=0x03)");
         ui_in = 8'h03; // Light orbit enabled, lit cube
         wait_for_frame();
         wait_for_frame();
         if (dut.active_scene !== 7'h03)
             $fatal(1, "Cube scene control did not commit after two vblank samples");
-        $display("[STEP 4] Capturing the projected cube to verilog_cube.ppm");
+        $display("Capturing the projected cube to verilog_cube.ppm");
         fd = $fopen("verilog_cube.ppm", "w");
         $fwrite(fd, "P3\n640 480\n255\n");
         for (frame_cycle = 0; frame_cycle < (525 * 800); frame_cycle = frame_cycle + 1) begin
@@ -182,7 +182,7 @@ module tb_rayforge_3d;
             @(negedge clk);
         end
         $fclose(fd);
-        $display("✅ [STEP 4 COMPLETE] Wrote CSG Cube frame to verilog_cube.ppm!");
+        $display("Wrote projected cube frame to verilog_cube.ppm");
 
         // Test Normal Map Debug mode
         ui_in = 8'h09; // Normal Map Debug
@@ -190,7 +190,7 @@ module tb_rayforge_3d;
         wait_for_frame();
         if (dut.shading_mode !== 2'b01)
             $fatal(1, "Normal-map control did not commit");
-        $display("✅ 3D Normal Map Debug Mode Active.");
+        $display("Normal color view active");
 
         $display("===============================================================");
         $display("PASS full-frame checks and PPM captures");

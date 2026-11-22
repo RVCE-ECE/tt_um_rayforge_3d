@@ -1,38 +1,34 @@
 # RayForge-X
 
-RayForge-X is a **single-tile VGA graphics ASIC** for Tiny Tapeout TTSKY26e. It draws two torus views, a projected cube, and programmable disks and capsules. Set an input word to choose a shape, its size where supported, or a display mode. The chip generates each pixel as the VGA beam advances.
+RayForge-X is a **single-tile VGA graphics ASIC** for Tiny Tapeout TTSKY26e. An eight-bit switch word selects two torus views, a projected cube, or one of 32 disk and capsule profiles. The chip outputs 640×480 VGA at 59.94 Hz from a 25.175 MHz clock, with one raster sample per clock and no framebuffer.
 
 ![RayForge-X VGA output showing a face-on torus, a cube, a programmable disk and a programmable capsule](docs/images/project-preview.png)
 
 [Scene gallery](docs/images/visual-gallery.png) · [Interactive VGA demo](docs/demo.html) · [Physical layout viewer](https://s-sujan-s.github.io/tt_um_rayforge_3d/)
 
-Download the demo HTML and open it in a browser to explore 40 still VGA captures and an eight-direction light orbit. [Light-orbit captures](docs/images/light-orbit.png)
+Use **Download raw file** on the demo’s GitHub page, then open the HTML in a browser. It contains eight fixed views, all 32 programmable profiles, and eight captures of the face-on torus light orbit. [Light-orbit captures](docs/images/light-orbit.png)
 
 ## System architecture
 
 ```mermaid
 flowchart TD
-    UI["Input switches"] --> SC["Synchronize and latch scene at vertical blank"]
-    CR["25.175 MHz clock, reset and enable"] --> VT["VGA timing and pixel coordinates"]
-    VT -->|"Vertical blank"| SC
-    SC --> GE["Analytic shape coverage and normals"]
-    SC --> CO["Lighting and RGB compositor"]
-    VT -->|"Coordinates and active video"| GE
-    VT -->|"Coordinates"| BG["Sky, checkerboard and shape-dependent shadow"]
-    SC -->|"Shape, radius group and light"| BG
+    UI["Scene switches"] --> SC["Qualify and latch at vertical blank"]
+    CLK["25.175 MHz clock"] --> VT["VGA beam and timing"]
+    VT -->|"Blanking strobe"| SC
+    SC --> GE["Coverage and shading vectors"]
+    SC --> BG["Checkerboard and shadow"]
+    SC --> CO["Palette and RGB compositor"]
+    VT -->|"Coordinates"| GE
+    VT -->|"Coordinates"| BG
     GE --> CO
     BG --> CO
-    CO -->|"6-bit RGB"| VG["Tiny VGA PMOD and display"]
-    VT -->|"Aligned HSYNC and VSYNC"| VG
+    CO -->|"6-bit RGB"| VGA["Tiny VGA PMOD"]
+    VT -->|"Aligned sync"| VGA
+    CO -->|"RGB visibility"| BIST["On-chip visibility check"]
+    BIST --> AUX["PASS and seven-segment status"]
 ```
 
-1. **Capture the controls.** Two flip-flops synchronize the switch word. The chip latches it during vertical blank after a full stable frame interval. Reset release is synchronized to the same pixel clock.
-2. **Scan the raster.** Hardware counters supply the current pixel position and active-video flag. Each frame has 800 × 525 total samples, including blanking.
-3. **Classify the pixel.** The geometry pipeline computes object coverage. A shared 15-bit accumulator evaluates the curved silhouettes with finite differences. Fixed integer comparisons classify the cube faces.
-4. **Build the background.** A parallel path generates the checkerboard and a shadow footprint selected by the shape, radius group, and light direction. The sky, floor and object paths are aligned before compositing.
-5. **Compose and output.** The shader selects lit colors, normal colors, a depth proxy, or a silhouette. The chip emits two bits per color channel and aligned sync signals at one sample per clock. The display shows 640 × 480 pixels at 59.94 Hz.
-
-The rendering path uses three registered stages and operates without a framebuffer or external memory. A mode-dependent seed lets the torus, disk and capsule share the same accumulator and pair of coverage comparisons. A separate on-chip visibility self-test samples the pre-pad RGB stream and reports status on the auxiliary pins. [Detailed RTL flowchart and module map](docs/architecture.md)
+The curved shapes share a **15-bit squared-distance accumulator and two fixed comparisons**. A shape- and radius-dependent seed puts each coverage test in the same interval, and finite differences advance the state using an addition per raster step. The three-stage pipeline aligns coverage and background before choosing a color. A controlled synthesis comparison measured **72.5696 µm²** less mapped area with shared thresholds. [Detailed architecture](docs/architecture.md) · [Research manuscript](docs/manuscript.md) · [Reproduce the experiment](research/README.md)
 
 ## Try an input
 
@@ -48,20 +44,11 @@ The rendering path uses three registered stages and operates without a framebuff
 
 In programmable mode, one switch selects the shape family and four switches select one of 16 squared radii. For `0x3F`, the decoder selects a capsule with radius code 7. The geometry stage tests each pixel against the squared radius `256 + 128 × 7 = 1,152` and displays the covered pixels in yellow. Shape centers and capsule length are fixed. [Full input encoding and examples](docs/programmable-geometry.md)
 
-## Hardware and simulation
+## Hardware and verification
 
-Connect a Tiny VGA PMOD, supply a 25.175 MHz clock, select the design, and release reset. Start with the scene inputs low for the lit face-on torus. Hold a new input word steady for up to two frames to apply it. [Pinout and bring-up](docs/info.md)
+Connect a Tiny VGA PMOD, supply a 25.175 MHz clock, select the design, and release reset. Start with the scene inputs low for the lit face-on torus. Hold a new input word steady for about 34 ms for it to take effect. [Pinout and bring-up](docs/info.md)
 
-To simulate, install Icarus Verilog, Verilator, a C++ compiler, GNU Make and Python, then run the following from the repository root.
-
-```sh
-python -m pip install -r test/requirements.txt
-make -C test
-bash test/run-rtl.sh
-bash test/run-vga-matrix.sh
-```
-
-The Sky130HD release fits one 161.000 × 111.520 µm tile and maps to **11,483.5136 µm²** against an 11,500 µm² area budget. All 256 input bytes passed a pin-level reference model on both RTL and the routed netlist. [Verification procedure](docs/verification.md) · [Release build and precheck](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/44890205587)
+The Sky130HD design maps to **11,483.5136 µm²** in one 161.000 × 111.520 µm tile. All 256 input bytes passed the full-raster reference model on RTL and the routed netlist. [Test commands and sign-off results](docs/verification.md) · [GitHub Actions](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions)
 
 ## Project files
 
@@ -69,11 +56,10 @@ The Sky130HD release fits one 161.000 × 111.520 µm tile and maps to **11,483.5
 | --- | --- |
 | [`src/`](src) | Synthesizable Verilog and physical design constraints |
 | [`info.yaml`](info.yaml) | Tiny Tapeout manifest, clock, tile size and pin labels |
-| [Architecture](docs/architecture.md) | Complete signal flow, VGA timing, geometry and diagnostic |
-| [Datasheet](docs/info.md) | Hardware setup and switch controls |
-| [Research manuscript](docs/manuscript.md) | Literature, shared accumulator derivation, and evaluation |
-| [Reproduction scripts](research/README.md) | Geometry equivalence proof and synthesis experiment |
-| [`test/`](test) | Cocotb and standalone raster simulations |
+| [`docs/`](docs) | Architecture, datasheet, input encoding, research paper, verification and VGA demo |
+| [`research/`](research) | Reproducible comparator equivalence proof and synthesis experiment |
+| [`test/`](test) | Cocotb, directed RTL tests, VGA reference model and capture tools |
+| [`.github/workflows/`](.github/workflows) | RTL test, shuttle build, precheck, routed simulation and datasheet |
 
 ## Credits & Course Affiliation
 
@@ -81,4 +67,4 @@ This project was executed by **Sujan S, Tejasvi R Shankar, Yogesh Mahesh Bisnal,
 
 We sincerely thank the Department of Electronics and Communication Engineering (ECE) and RV College of Engineering (RVCE), Bangalore, for their continuous support and academic resources in facilitating this tapeout.
 
-[Apache 2.0 license](LICENSE)
+Copyright 2026 Sujan S, Tejasvi R Shankar, Yogesh Mahesh Bisnal, Prathik P Kekare. [Apache 2.0 license](LICENSE)
