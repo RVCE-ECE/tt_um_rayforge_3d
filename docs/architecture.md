@@ -2,46 +2,23 @@
 
 RayForge-X turns a scene word and the current VGA beam coordinate into a color every clock. The system has one 25.175 MHz clock domain. A frame-qualified scene word controls the geometry, background and palette. The pipeline emits registered RGB and aligned sync directly to the Tiny VGA PMOD.
 
-## Complete signal flow
+## Control and pixel flow
 
 ```mermaid
 flowchart TD
-    CLK["25.175 MHz pixel clock"] --> TIM["VGA raster counters"]
-    RST["Reset and Tiny Tapeout enable"] --> SYNC["Two-flop reset release"]
-    SYNC --> TIM
-    SYNC -.->|"Internal reset"| CFG
-    SW["Scene switches ui[6:0]"] --> IN["Two-flop input synchronizers"]
-    IN --> CFG["Stable-word qualifier and vertical-blank latch"]
-    TIM -->|"Start of vertical blank"| CFG
-    CFG --> DECODE["Shape, radius, palette and light direction"]
-
-    subgraph PIXELS["Registered pixel pipeline"]
-        G1["Stage 1 · Coverage and cube face tests"]
-        G2["Stage 2 · Object hit and shading vector"]
-        G3["Stage 3 · Palette selection and RGB composition"]
-        G1 --> G2 --> G3
-        BG["Checker phase, shadow and fog"]
-        ALIGN["Ground alignment register"]
-        BG --> ALIGN --> G3
-        SKY["Registered sky band"] --> G3
-    end
-
-    TIM -->|"Pixel coordinates and active-video flag"| G1
-    TIM -->|"Pixel coordinates and active-video flag"| BG
-    TIM -->|"Row band"| SKY
-    DECODE -->|"Shape and radius"| G1
-    DECODE -->|"Shape, radius group and light"| BG
-    DECODE -->|"Palette and light direction"| G3
-    G3 -->|"RGB, blanked outside active video"| OUT["Tiny VGA PMOD pin mapping"]
-    TIM -->|"Aligned active-low HSYNC and VSYNC"| OUT
-    OUT --> DISPLAY["640 × 480 VGA display"]
-
-    REQ["Diagnostic request ui[7]"] --> QUAL["Synchronizer and 32-clock qualifier"]
-    TIM -->|"Beam position and frame tick"| REF["Independent RGB visibility reference"]
-    REF --> BIST["Visibility comparison and 1,024-sample signature"]
-    G3 -->|"Pre-pad RGB visibility"| BIST
-    QUAL --> BIST
-    BIST --> AUX["Seven-segment status and PASS on uio"]
+    SW["Scene input ui[6:0]"] --> CFG["Synchronize and latch a stable word"]
+    TIM["VGA beam counters"] -->|"Vertical blank"| CFG
+    CFG --> IN["Scene and raster inputs"]
+    TIM -->|"x, y and active video"| IN
+    IN --> G1["Stage 1 · Shape coverage"]
+    IN --> BG["Stage 1 · Checker and shadow"]
+    G1 --> G2["Stage 2 · Hit and shading vector"]
+    BG --> ALIGN["Stage 2 · Align floor fields"]
+    G2 --> RGB["Stage 3 · Compose and register RGB"]
+    ALIGN --> RGB
+    SKY["Sky color from row band"] --> RGB
+    RGB --> OUT["Tiny VGA PMOD"]
+    SYNC["Aligned HSYNC and VSYNC"] --> OUT
 ```
 
 ## Pixel pipeline
@@ -104,6 +81,17 @@ The checkerboard becomes visible at row 254. A shared row decoder selects horizo
 Reset or deselection asserts the reset synchronizer asynchronously. Two flip-flops synchronize release to the pixel clock. The seven scene bits pass through separate two-stage synchronizers. At beam coordinate `(0,480)`, the qualifier samples the synchronized word. It commits that word at a subsequent blanking strobe after a full stable interval. A synchronized excursion between strobes invalidates the interval. Manual directions come from `ui[6:5]`. In orbit mode the direction advances every four frames and wraps after direction 7. The counter holds while the orbit is disabled and resets to direction 0 on reset.
 
 The diagnostic request uses a separate two-stage synchronizer and a 32-cycle qualifier. The observer compares actual pre-pad RGB visibility with an independently decoded beam reference, adjusted for renderer latency. It compacts 1,024 mismatch bits into a 16-bit signature. A 10-bit recurrence times the capture and parks after completion. A match to `0x0CB8` asserts PASS and displays a steady `P`. Lowering the request re-arms the test. The test observes black versus nonblack in its capture window. [Pin controls](info.md) · [Verification scope](verification.md)
+
+```mermaid
+flowchart TD
+    RGB["Pre-pad RGB"] --> VIS["Observed nonblack"]
+    BEAM["Beam position"] --> REF["Expected active video"]
+    VIS --> CMP["Compare visibility"]
+    REF --> CMP
+    CMP --> SIG["1,024 samples into a 16-bit signature"]
+    REQ["Qualified request ui[7]"] --> SIG
+    SIG --> AUX["PASS and seven-segment status"]
+```
 
 ## From RTL to layout
 
