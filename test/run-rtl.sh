@@ -16,6 +16,7 @@ benches=(
     tb_rayforge_3d
     tb_user_profiles
     tb_shadow_profiles
+    tb_input_matrix
 )
 
 for bench in "${benches[@]}"; do

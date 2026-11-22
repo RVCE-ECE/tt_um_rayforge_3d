@@ -5,11 +5,11 @@
 *Department of Electronics and Communication Engineering, RV College of Engineering, Bangalore*  
 *Course: VLSI Physical Design (EC373TA) — Experiential Learning (EL)*
 
-Revision 17 November 2026. The routing measurements in this draft describe the earlier programmable RTL before the checkerboard and palette update. The current source and its separate synthesis result are documented in [Verification](verification.md).
+This draft describes the TTSKY26e release RTL at `119ef55`. [Hardware verification](verification.md)
 
 ## Abstract
 
-RayForge-X is a Sky130HD design that emits a 640×480 VGA image from integer beam coordinates at one sample per 25.175 MHz clock. A single 15-bit squared-distance accumulator and two fixed coverage comparisons serve two orthographic torus projections and two runtime-selectable shape families with 16 radii each. A mode-dependent additive offset moves every curved visibility test into a common fixed interval. Finite differences maintain the resulting squared distance across consecutive pixels and scanlines. The programmable candidate mapped to 11,462.2432 µm² and passed local routing and Tiny Tapeout precheck in a 1×1 TTSKY26e tile. An independent coverage oracle passed all 32 programmable masks in two RTL simulators. In a separate, controlled Yosys/ABC mapping experiment, the shared threshold design used 101.3472 µm² less cell area than the same-function design with raw squared distances and separate coverage comparisons.
+RayForge-X is a Sky130HD design that emits a 640×480 VGA image from integer beam coordinates at one sample per 25.175 MHz clock. A single 15-bit squared-distance accumulator and two fixed coverage comparisons serve two orthographic torus projections and two runtime-selectable shape families with 16 radii each. A mode-dependent additive offset moves every curved visibility test into a common fixed interval. Finite differences maintain the resulting squared distance across consecutive pixels and scanlines. The TTSKY26e build mapped to 11,483.5136 µm² and passed precheck in one tile. The RTL and functional routed netlist each matched the independent video reference across 652 complete frames. A separate controlled Yosys/ABC experiment measured a 72.5696 µm² reduction from sharing the thresholds.
 
 ## 1. Contribution and related work
 
@@ -41,19 +41,17 @@ The comparison generates a second implementation from the same RTL. It seeds a r
 
 ## 4. Results
 
-| Question | Result | Scope |
+| Measurement | Release result | Scope |
 | --- | --- | --- |
-| Does input data change the geometry correctly? | 32/32 input combinations passed in Icarus and Verilator, 13,440,000 VGA samples per run, plus frame-qualification checks. Zero silhouette mismatches give IoU 1 for the evaluated programmable masks. | Candidate RTL sampled on VGA pins. |
-| Does the candidate meet the project area limit? | 11,462.2432 µm², 37.7568 µm² below the 11,500 µm² gate. | Pinned LibreLane 3.0.14 local flow, 1×1 Sky130HD. |
-| What does shared threshold encoding save? | 11,542.3200 versus 11,643.6672 µm², a 101.3472 µm² (0.87%) reduction relative to separate comparisons. | Standalone Yosys 0.66 and ABC. Both variants mapped against the same Sky130HD typical-corner Liberty. Absolute area is specific to this mapping experiment. |
-| Does the pinned candidate close physically? | Reported minimum setup +27.5560 ns and hold +0.0975 ns, zero slew, fanout, capacitance, DRC, LVS and antenna violations. Local precheck passed. | Extracted routed candidate across nine corners. |
-| How much routed VGA coverage has been compared? | Six independently captured profile frames match RTL across 2,520,000 samples. Both routed Cocotb suites passed four tests each. | Functional routed netlist. |
-| Does the programmable extension preserve the original scenes? | Seven routed legacy rasters matched 2,940,000 bytes from the earlier RTL. Seven further routed rasters passed the original torus pose sequence. One pose frame checks sync and blanking, and six also check exact silhouettes. | Functional routed netlist. |
-| Does the netlist preserve the RTL behavior in the digital model? | All 217 matched points passed equivalence. A separate bounded proof passed at the output pins for 13 cycles after a three-cycle reset. | Zero-delay functional model, with the Yosys asynchronous-reset abstraction. |
-| What happens when a new shape command replaces an original scene, or the other way around? | Seven mixed-scene frames and six full retained frames pass the independent shape and VGA checks. | RTL and routed pin-level sequence, 5,460,000 samples per run. |
+| Coverage, color and VGA timing | All 256 startup input bytes and all eight phases in 12 animated object and view combinations passed. No pixel differed across 273,840,000 VGA pin samples per implementation. | RTL and zero-delay functional routed netlist, each against a coordinate-based reference model. |
+| Scene qualification | 16,384 ordered scene pairs, 114,688 one-bit excursions and 66 BIST pulse cases passed. | RTL with accelerated blanking strobes. |
+| Area for one tile | 11,483.5136 µm², with 16.4864 µm² of margin to the area gate. | TTSKY26e LibreLane 3.0.14 run. |
+| Comparison logic ablation | 11,496.0256 versus 11,568.5952 µm², a 72.5696 µm² (0.627%) reduction relative to separate comparisons. | Both release RTL variants mapped with the same standalone Yosys/ABC flow and Sky130HD typical-corner Liberty. The SAT miter passed. |
+| Extracted timing | Worst setup +27.1865 ns and worst hold +0.0803 ns. Zero reported slew, fanout and capacitance violations. | Nine extracted corners. |
+| Physical checks | Zero reported DRC, LVS and antenna violations. All 16 prechecks passed. | Single 1×1 TTSKY26e tile. |
 
-The published fixed-geometry revision occupies 11,363.3984 µm² in the pinned flow. The 98.8448 µm² increment to the programmable candidate measures the entire change in feature set. The standalone ablation above measures threshold encoding with the same feature set. The candidate’s earlier energy baseline belongs to the fixed-geometry revision and has its own workload and activity assumptions. [Candidate evidence](programmable-geometry.md) · [Fixed revision energy and experimental limits](research.md)
+The full-raster comparison checks the 32 programmable profiles against their integer sample-center formulas. With zero coverage mismatches, their mask intersection-over-union is 1. The mapping experiment holds the surrounding RTL fixed. Its absolute areas are independent of the shuttle flow's synthesis result. [Verification](verification.md) · [Ablation method](../research/README.md) · [Shuttle workflow](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/44890205587)
 
 ## 5. Limits
 
-The exactness claim applies to integer pixel-center coverage for the specified circles and segments, plus the two orthographic views of the fixed torus. The projected cube is independently defined. The visuals use discrete colors without multisampling. User inputs select shape and radius, with fixed position and capsule length. This evaluation contains two synthesis flows and a local routed candidate, with no candidate silicon measurements. The related work supports a contribution framed around the shared datapath and its measured cost.
+The exactness claim applies to integer pixel-center coverage for the specified circles and segments, plus the two orthographic views of the fixed torus. The projected cube is independently defined. The visuals use discrete colors without multisampling. User inputs select shape and radius, with fixed position and capsule length. Lighting and shadows are quantized procedural effects. The evaluation covers the functional gate model and extracted timing of the release layout. Silicon power and board-level output quality remain unmeasured.

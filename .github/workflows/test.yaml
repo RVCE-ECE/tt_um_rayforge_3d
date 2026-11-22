@@ -9,9 +9,9 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Install iverilog
+      - name: Install simulators
         shell: bash
-        run: sudo apt-get update && sudo apt-get install -y iverilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog verilator
 
       - name: Setup python
         uses: actions/setup-python@v5
@@ -25,6 +25,10 @@ jobs:
       - name: Run Cocotb RTL tests
         run: make -C test
 
+      - name: Run exhaustive VGA matrix
+        shell: bash
+        run: bash test/run-vga-matrix.sh | tee test/vga-matrix.log
+
       - name: Run standalone RTL and raster tests
         run: bash test/run-rtl.sh
 
@@ -36,4 +40,5 @@ jobs:
           path: |
             test/tb.fst
             test/results.xml
+            test/vga-matrix.log
             test/sim_build/standalone/*.log

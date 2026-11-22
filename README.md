@@ -6,7 +6,7 @@ RayForge-X is a **single-tile VGA graphics ASIC** for Tiny Tapeout TTSKY26e. It 
 
 [Scene gallery](docs/images/visual-gallery.png) · [Interactive VGA demo](docs/demo.html) · [Physical layout viewer](https://s-sujan-s.github.io/tt_um_rayforge_3d/)
 
-Download the demo HTML and open it in a browser to explore 40 VGA captures, including all 32 programmable profiles.
+Download the demo HTML and open it in a browser to explore 40 still VGA captures and an eight-direction light orbit. [Light-orbit captures](docs/images/light-orbit.png)
 
 ## System architecture
 
@@ -39,6 +39,7 @@ The rendering path uses three registered stages and operates without a framebuff
 | Input word | Frame shown |
 | --- | --- |
 | `0x00` | Lit face-on torus |
+| `0x01` | Face-on torus with orbiting light |
 | `0x02` | Lit projected cube |
 | `0x04` | Lit edge-on torus |
 | `0x08` | Face-on torus normals |
@@ -51,15 +52,16 @@ In programmable mode, one switch selects the shape family and four switches sele
 
 Connect a Tiny VGA PMOD, supply a 25.175 MHz clock, select the design, and release reset. Start with the scene inputs low for the lit face-on torus. Hold a new input word steady for up to two frames to apply it. [Pinout and bring-up](docs/info.md)
 
-To simulate, install Icarus Verilog, GNU Make and Python, then run the following from the repository root.
+To simulate, install Icarus Verilog, Verilator, a C++ compiler, GNU Make and Python, then run the following from the repository root.
 
 ```sh
 python -m pip install -r test/requirements.txt
 make -C test
 bash test/run-rtl.sh
+bash test/run-vga-matrix.sh
 ```
 
-The Sky130HD design occupies one 161.000 × 111.520 µm tile. The mapped standard-cell area limit for the project is **11,500 µm²**. [Verification procedure](docs/verification.md) · [Tiny Tapeout build and precheck](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/workflows/gds.yaml)
+The Sky130HD release fits one 161.000 × 111.520 µm tile and maps to **11,483.5136 µm²** against an 11,500 µm² area budget. All 256 input bytes passed a pin-level reference model on both RTL and the routed netlist. [Verification procedure](docs/verification.md) · [Release build and precheck](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/44890205587)
 
 ## Project files
 

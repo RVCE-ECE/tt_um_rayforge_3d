@@ -1,11 +1,12 @@
 # Verification
 
-From the repository root, install Icarus Verilog, GNU Make and the Python dependencies in [`test/requirements.txt`](../test/requirements.txt). Run the Cocotb smoke tests and the standalone RTL suite.
+Install Icarus Verilog, Verilator, a C++ compiler, GNU Make and the Python dependencies in [`test/requirements.txt`](../test/requirements.txt). Run these commands from the repository root.
 
 ```sh
 python -m pip install -r test/requirements.txt
 make -C test
 bash test/run-rtl.sh
+bash test/run-vga-matrix.sh
 ```
 
 ## Test inventory
@@ -18,12 +19,24 @@ bash test/run-rtl.sh
 | [`tb_rayforge_3d.v`](../test/rtl/tb_rayforge_3d.v) | Full-frame torus checks, scene switching, cube and torus PPM captures, and normal display selection |
 | [`tb_shadow_profiles.v`](../test/rtl/tb_shadow_profiles.v) | Eleven shadow footprints across all eight light directions, radius-group growth, reset and raster blanking |
 | [`tb_scene_stability.v`](../test/rtl/tb_scene_stability.v) | Rejects an excursion between matching blanking samples and accepts a stable cube request |
+| [`tb_input_matrix.v`](../test/rtl/tb_input_matrix.v) | 16,384 ordered scene-word pairs, 114,688 one-bit excursions and 66 BIST pulse-length cases. An accelerated blanking strobe drives the production input qualifier. |
 | [`tb_restart_phases.v`](../test/rtl/tb_restart_phases.v) | Pin behavior through 84 phased reset and enable releases |
 | [`tb_renderer_visibility_bist.v`](../test/rtl/tb_renderer_visibility_bist.v) | 1,060-clock healthy PASS and injected active-black, blanking-leak and single-pixel faults |
 | [`tb_pipe_active_faults.v`](../test/rtl/tb_pipe_active_faults.v) | Independently observes stuck-low renderer validity during active display and stuck-high validity in blanking |
 | [`tb_lfsr_faults.v`](../test/rtl/tb_lfsr_faults.v) | Healthy signature and 32 isolated stuck-at faults in its 16 state bits |
+| [`vga_matrix.cpp`](../test/vga_matrix.cpp) | All 256 input bytes at startup, then every phase, dwell and wrap of the light orbit for 12 object and view combinations |
 
-The standalone runner puts logs and the two PPM captures in `test/sim_build/standalone/`. The [RTL workflow](../.github/workflows/test.yaml) runs both suites and uploads the logs, Cocotb results and waveform.
+The standalone runner puts logs and the two PPM captures in `test/sim_build/standalone/`. The [RTL workflow](../.github/workflows/test.yaml) publishes the matrix and standalone logs, Cocotb results and waveform.
+
+## Full-raster matrix
+
+The [reference model](../test/vga_reference.h) computes geometry from the current pixel coordinates using direct squared distances and independent line tests. It builds the RGB values, checkerboard, quantized shadow footprints and VGA sync separately from the RTL pipeline. The matrix compares every pin sample in each 800×525 raster, including blanking, and checks the diagnostic port and output enables.
+
+The release RTL and its zero-delay functional routed netlist each passed 652 complete frames and 273,840,000 VGA samples. They produced 224 byte-identical raw frame captures. To run against a routed build, pass the extracted functional Verilog top and its Sky130HD cell models to the same runner.
+
+```sh
+bash test/run-vga-matrix.sh /path/to/routed.v /path/to/functional-cell-models.v
+```
 
 ## Routed build and shuttle artifacts
 
@@ -33,6 +46,15 @@ Placement and routing target seven loads per driver to allow room for antenna di
 
 Use the Actions run for the exact source commit. Check the mapped area against 11,500 µm², setup and hold, the 0.75 ns transition limit, the configured fanout limit, route DRC, LVS, antenna and precheck. Selecting that revision in the Tiny Tapeout portal is a separate fabrication step. [GitHub Actions](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions) · [Tiny Tapeout submission guide](https://tinytapeout.com/guides/advanced-workshop/submit-your-design/)
 
+The [TTSKY26e release run for `119ef55`](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/44890205587) mapped to 11,483.5136 µm². Across nine post-route timing corners, minimum setup and hold slack were +27.1865 ns and +0.0803 ns. The flow reported zero slew, fanout, capacitance, DRC, LVS and antenna violations, and passed all 16 Tiny Tapeout prechecks. Functional simulation covers the digital pin contract. Extracted timing covers the modeled corners. The board and fabricated chip require physical measurement.
+
 ## VGA captures
 
-The [interactive demo](demo.html) contains 40 RTL VGA pin captures. Each capture covers the complete 800×525 raster and was checked for sync polarity and blanking before decoding to 640×480 display pixels. The demo covers eight fixed views and all 32 programmable disk and capsule profiles. The decoder uses the Tiny VGA pin mapping and the four digital levels 0, 85, 170 and 255. [Scene gallery](images/visual-gallery.png) · [All-profile pin oracle log](../evaluation/all-profiles-check.txt)
+The [interactive demo](demo.html) shows eight fixed views, all 32 programmable disk and capsule profiles, and eight light directions on the face-on torus. The visual review also covered all manual object, view and angle combinations and all animated object and view combinations. The decoder uses the Tiny VGA pin mapping and the four digital levels 0, 85, 170 and 255. [Scene gallery](images/visual-gallery.png) · [Light-orbit captures](images/light-orbit.png)
+
+Install Pillow to build the eight visual review sheets from a fresh matrix capture.
+
+```sh
+RAYFORGE_CAPTURE_DIR=test/sim_build/vga-pins bash test/run-vga-matrix.sh
+python test/make-vga-gallery.py test/sim_build/vga-pins test/sim_build/vga-gallery
+```
