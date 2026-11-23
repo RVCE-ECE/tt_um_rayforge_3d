@@ -4,7 +4,7 @@ RayForge-X is a **single-tile VGA graphics ASIC** for Tiny Tapeout TTSKY26e. An 
 
 ![RayForge-X VGA output showing a face-on torus, a cube, a programmable disk and a programmable capsule](docs/images/project-preview.png)
 
-[Scene gallery](docs/images/visual-gallery.png) · [Interactive VGA demo](docs/demo.html) · [Physical layout viewer](https://s-sujan-s.github.io/tt_um_rayforge_3d/)
+[Scene gallery](docs/images/visual-gallery.png) · [Interactive VGA demo](docs/demo.html) · [Tiny Tapeout layout workflow](https://github.com/RVCE-ECE/tt_um_rayforge_3d/actions/workflows/gds.yaml)
 
 Use **Download raw file** on the demo’s GitHub page, then open the HTML in a browser. It contains eight fixed views, all 32 programmable profiles, and eight captures of the face-on torus light orbit. [Light-orbit captures](docs/images/light-orbit.png)
 
@@ -48,7 +48,7 @@ In programmable mode, one switch selects the shape family and four switches sele
 
 Connect a Tiny VGA PMOD, supply a 25.175 MHz clock, select the design, and release reset. Start with the scene inputs low for the lit face-on torus. Hold a new input word steady for about 34 ms for it to take effect. [Pinout and bring-up](docs/info.md)
 
-The Sky130HD design maps to **11,483.5136 µm²** in one 161.000 × 111.520 µm tile. All 256 input bytes passed the full-raster reference model on RTL and the routed netlist. [Test commands and sign-off results](docs/verification.md) · [GitHub Actions](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions)
+The Sky130HD design maps to **11,483.5136 µm²** in one 161.000 × 111.520 µm tile. All 256 input bytes passed the full-raster reference model on RTL and the routed netlist. [Test commands and sign-off results](docs/verification.md) · [RVCE GitHub Actions](https://github.com/RVCE-ECE/tt_um_rayforge_3d/actions)
 
 ## Project files
 
@@ -65,6 +65,6 @@ The Sky130HD design maps to **11,483.5136 µm²** in one 161.000 × 111.520 µm 
 
 This project was executed by **Sujan S, Tejasvi R Shankar, Yogesh Mahesh Bisnal, and Prathik P Kekare** as an **Experiential Learning (EL)** project under the **VLSI Physical Design course (EC373TA)**, under the guidance of **Dr. Shylashree N** (Course Faculty & Guide).
 
-We sincerely thank the Department of Electronics and Communication Engineering (ECE) and RV College of Engineering (RVCE), Bangalore, for their continuous support and academic resources in facilitating this tapeout.
+We gratefully acknowledge CoE-ICAS and the Department of Electronics and Communication Engineering, RV College of Engineering, for supporting the tapeout. [Full acknowledgments](docs/info.md#credits)
 
 Copyright 2026 Sujan S, Tejasvi R Shankar, Yogesh Mahesh Bisnal, Prathik P Kekare. [Apache 2.0 license](LICENSE)

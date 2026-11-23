@@ -1,7 +1,7 @@
 # Tiny Tapeout project information
 project:
   title:        "RayForge-X: Analytic VGA Scene Renderer"
-  author:       "Sujan S, Tejasvi R Shankar, Yogesh Mahesh Bisnal, Prathik P Kekare"
+  author:       "Sujan S, Tejasvi R Shankar, Yogesh Mahesh Bisnal, Prathik P Kekare, Shylashree N, RV College of Engineering"
   discord:      ""
   description:  "Single-tile 640x480 VGA renderer with programmable disk and capsule sizes, torus views and a cube"
   language:     "Verilog"

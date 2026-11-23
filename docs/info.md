@@ -30,5 +30,7 @@ When `ui[2:1]` is `11`, `ui[0]` selects a disk (0) or capsule (1) and `ui[6:3]` 
 
 This project was executed by **Sujan S, Tejasvi R Shankar, Yogesh Mahesh Bisnal, and Prathik P Kekare** as an **Experiential Learning (EL)** project under the **VLSI Physical Design course (EC373TA)**, under the guidance of **Dr. Shylashree N** (Course Faculty & Guide).
 
-We sincerely thank the Department of Electronics and Communication Engineering (ECE) and RV College of Engineering (RVCE), Bangalore, for their continuous support and academic resources in facilitating this tapeout.
+We gratefully acknowledge the Center of Excellence in Integrated Circuits and Systems (CoE-ICAS) and the Department of Electronics and Communication Engineering (ECE), RV College of Engineering, for their resources and guidance.
+
+We thank Dr. H V Ravish Aradhya (HoD, ECE), Dr. K R Usha Rani (Associate Dean, PG), Dr. K. S. Geetha (Vice Principal), and Dr. K. N. Subramanya (Principal) for their encouragement and support for the Tiny Tapeout SKY26e submission.
 

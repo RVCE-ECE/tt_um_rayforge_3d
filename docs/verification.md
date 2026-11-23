@@ -44,7 +44,7 @@ The [GDS workflow](../.github/workflows/gds.yaml) builds the Sky130A macro using
 
 Placement and routing target seven loads per driver to allow room for antenna diodes. Extracted sign-off loads its own SDC and uses the nine-load limit. [Implementation constraints](../src/pnr.sdc) · [Sign-off constraints](../src/signoff.sdc) · [LibreLane timing closure](https://librelane.readthedocs.io/en/stable/usage/timing_closure/index.html)
 
-For a shuttle submission, use the `tt_submission` artifact from the passing GDS run for the chosen source commit. The archive includes the commit identifier. Review the area, extracted timing and physical rule results in `GDS_logs` and the individual checks in `precheck_reports`. [GitHub Actions](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions) · [Tiny Tapeout submission guide](https://tinytapeout.com/guides/advanced-workshop/submit-your-design/)
+For the shuttle submission, select the official RVCE repository and the revision with passing `test`, `gds`, and `docs` workflows. The `tt_submission` artifact identifies the exact source commit. Review the area, extracted timing and physical rule results in `GDS_logs` and the individual checks in `precheck_reports`. [RVCE GitHub Actions](https://github.com/RVCE-ECE/tt_um_rayforge_3d/actions) · [Tiny Tapeout submission guide](https://tinytapeout.com/guides/advanced-workshop/submit-your-design/)
 
 | Measurement | Verified result |
 | --- | --- |
@@ -54,7 +54,7 @@ For a shuttle submission, use the `tt_submission` artifact from the passing GDS 
 | Physical checks | Zero DRC, LVS and antenna violations, with 16 of 16 Tiny Tapeout prechecks passing |
 | Hosted tests | Four RTL Cocotb tests, four routed Cocotb tests, 11 standalone runs, and the full RTL VGA matrix |
 
-These results were audited against the artifacts from commit `b7d794c`. Functional simulation covers the digital pin contract. Extracted timing covers the modeled corners. Board and fabricated chip behavior require physical measurement. [GDS and precheck](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/45013328367) · [RTL tests](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/45013328388)
+The reference results were audited against the artifacts from commit `b7d794c` before the RVCE import. Functional simulation covers the digital pin contract. Extracted timing covers the modeled corners. Board and fabricated chip behavior require physical measurement. [Reference GDS and precheck](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/45013328367) · [Reference RTL tests](https://github.com/S-SUJAN-S/tt_um_rayforge_3d/actions/runs/45013328388)
 
 ## VGA captures
 
